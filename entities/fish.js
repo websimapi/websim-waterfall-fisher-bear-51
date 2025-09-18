@@ -2,11 +2,11 @@ import * as THREE from 'three';
 
 const fishMat = new THREE.MeshLambertMaterial({ color: 0xc0c0c0 });
 const fishTailMat = new THREE.MeshLambertMaterial({ color: 0xff4500 });
-const bellyMat = new THREE.MeshLambertMaterial({ color: 0xe6e6e6 });
+const bellyMat = new THREE.MeshLambertMaterial({ color: 0xe6e6e6, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 const finMat = new THREE.MeshLambertMaterial({ color: 0xff7a1a });
 const eyeMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
-const scleraMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-const pupilMat = new THREE.MeshLambertMaterial({ color: 0x000000 });
+const scleraMat = new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const pupilMat = new THREE.MeshLambertMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 1 });
 
 // Vitiligo fish materials
 const vitiligoBodyMat = new THREE.MeshLambertMaterial({ color: 0x555555 });
@@ -41,9 +41,12 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         }
 
         const bodySeg = createVoxel(0, 0, z, w, h, length / segments, segMat);
+        bodySeg.renderOrder = 0;
         group.add(bodySeg); segmentsArr.push({ mesh: bodySeg, baseX: 0, phase: t });
         const bellyH = h * 0.25;
-        group.add(createVoxel(0, -h * 0.3, z, w * 0.95, bellyH, (length / segments) * 0.98, bellyMat));
+        const belly = createVoxel(0, -h * 0.3, z, w * 0.95, bellyH, (length / segments) * 0.98, bellyMat);
+        belly.renderOrder = 1;
+        group.add(belly);
     }
 
     // tail (vertical caudal fin + small stabilizer)
@@ -68,9 +71,9 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
     const scleraR = createVoxel(-0.30, 0.24, 0.08, 0.24, 0.24, 0.22, scleraMat);
     const pupilL  = createVoxel(0.32, 0.24, 0.14, 0.10, 0.10, 0.06, pupilMat);
     const pupilR  = createVoxel(-0.32, 0.24, 0.14, 0.10, 0.10, 0.06, pupilMat);
-    const highlightL = createVoxel(0.36, 0.29, 0.16, 0.04, 0.04, 0.03, scleraMat);
-    const highlightR = createVoxel(-0.36, 0.29, 0.16, 0.04, 0.04, 0.03, scleraMat);
-    group.add(scleraL, scleraR, pupilL, pupilR, highlightL, highlightR);
+    scleraL.renderOrder = scleraR.renderOrder = 2;
+    pupilL.renderOrder = pupilR.renderOrder = 3;
+    group.add(scleraL, scleraR, pupilL, pupilR);
 
     // orient fish to face downstream (+Z), head leading
     group.rotation.y = Math.PI;

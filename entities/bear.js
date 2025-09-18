@@ -1,3 +1,5 @@
+
+```javascript
 import * as THREE from 'three';
 
 const brownMat = new THREE.MeshLambertMaterial({ color: 0x8d5524 });
@@ -39,6 +41,7 @@ export function createBear(type = 'splashy') {
     // Left Arm
     const leftArm = new THREE.Group(); leftArm.name = 'leftArm';
     const leftArmMesh = createVoxel(0, 0, 0, armWidth, armHeight, armDepth, bodyMat);
+    leftArmMesh.material.polygonOffset = true; leftArmMesh.material.polygonOffsetFactor = 1; leftArmMesh.material.polygonOffsetUnits = 1;
     leftArm.add(leftArmMesh);
     const leftHandAnchor = new THREE.Object3D(); leftHandAnchor.name = 'leftHandAnchor';
     leftHandAnchor.position.set(0, -armHeight/2, 0); leftArm.add(leftHandAnchor);
@@ -47,6 +50,7 @@ export function createBear(type = 'splashy') {
     // Right Arm
     const rightArm = new THREE.Group(); rightArm.name = 'rightArm';
     const rightArmMesh = createVoxel(0, 0, 0, armWidth, armHeight, armDepth, bodyMat);
+    rightArmMesh.material.polygonOffset = true; rightArmMesh.material.polygonOffsetFactor = 1; rightArmMesh.material.polygonOffsetUnits = 1;
     rightArm.add(rightArmMesh);
     const rightHandAnchor = new THREE.Object3D(); rightHandAnchor.name = 'rightHandAnchor';
     rightHandAnchor.position.set(0, -armHeight/2, 0); rightArm.add(rightHandAnchor);
