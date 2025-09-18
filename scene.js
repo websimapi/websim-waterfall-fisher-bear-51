@@ -9,7 +9,7 @@ export const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window
 camera.position.set(0, 12, 9);
 camera.lookAt(0, 2, 0);
 
-export const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+export const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 let controls;
@@ -45,3 +45,4 @@ export function mountRenderer(container) {
     container.appendChild(renderer.domElement);
     resizeRenderer();
 }
+
