@@ -34,16 +34,17 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         const w = THREE.MathUtils.lerp(maxW, 0.35, t);
         const h = THREE.MathUtils.lerp(maxH, 0.4, t);
         const z = -0.4 + t * length;
+        const segDepth = (length / segments) * 1.15; // overlap segments to hide internal gaps
 
         let segMat = bodyMat;
         if (isVitiligo && (i === 1 || i === 4)) { // Create patches on some segments
             segMat = vitiligoPatchMat;
         }
 
-        const bodySeg = createVoxel(0, 0, z, w, h, length / segments, segMat);
+        const bodySeg = createVoxel(0, 0, z, w, h, segDepth, segMat);
         group.add(bodySeg); segmentsArr.push({ mesh: bodySeg, baseX: 0, baseRotY: bodySeg.rotation.y, phase: t });
         const bellyH = h * 0.25;
-        group.add(createVoxel(0, -h * 0.3, z, w * 0.95, bellyH, (length / segments) * 0.98, bellyMat));
+        group.add(createVoxel(0, -h * 0.3, z, w * 0.98, bellyH, segDepth * 0.98, bellyMat)); // slight overlap
     }
 
     // tail (vertical caudal fin + small stabilizer)
@@ -89,7 +90,7 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         baseRotY: group.rotation.y,
         prevX: xPos,
         tailV, tailH, dorsal, anal, pectoralL, pectoralR,
-        segments: segmentsArr, wiggleAmp: 0.12, wiggleFreq: 2.4,
+        segments: segmentsArr, wiggleAmp: 0.08, wiggleFreq: 2.4, // reduced wiggle to prevent internal clipping
         pattern: opts.pattern || ['sine','zigzag','drift'][Math.floor(Math.random()*3)],
         drift: 0
     };
@@ -141,8 +142,8 @@ export function updateFish(fish) {
     const spinePhase = ud.swimTimer * ud.wiggleFreq;
     if (ud.segments) for (const s of ud.segments) {
         const sway = Math.sin(spinePhase + s.phase * Math.PI);
-        s.mesh.rotation.y = s.baseRotY + sway * 0.2;           // rotate instead of large lateral shift
-        s.mesh.position.x = s.baseX + sway * (ud.wiggleAmp * 0.15); // tiny nudge to keep cohesion
+        s.mesh.rotation.y = s.baseRotY + sway * 0.16;           // slightly reduced rotation
+        s.mesh.position.x = s.baseX + sway * (ud.wiggleAmp * 0.10); // smaller lateral nudge to keep shell intact
     }
 }
 
