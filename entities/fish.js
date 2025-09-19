@@ -40,7 +40,7 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         const w = THREE.MathUtils.lerp(maxW, 0.35, t);
         const h = THREE.MathUtils.lerp(maxH, 0.4, t);
         const z = -0.4 + t * length;
-        const segDepth = (length / segments) * 1.15; // overlap segments to hide internal gaps
+        const segDepth = (length / segments) * 1.04; // reduced overlap to prevent internal poke-through
         const bone = new THREE.Group(); 
         bone.position.z = z; 
         group.add(bone);
@@ -54,7 +54,7 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         bone.add(bodySeg); 
         segmentsArr.push({ bone, mesh: bodySeg, baseX: 0, phase: t });
         const bellyH = h * 0.25;
-        bone.add(createVoxel(0, -h * 0.3, 0, w * 0.98, bellyH, segDepth * 0.98, bellyMat)); // slight overlap
+        bone.add(createVoxel(0, -h * 0.3, 0, w * 0.95, bellyH, segDepth * 0.95, bellyMat)); // inset to stay under skin
     }
 
     // tail (vertical caudal fin + small stabilizer)
@@ -74,7 +74,7 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
     group.add(dorsal, anal, pectoralL, pectoralR, pelvicL, pelvicR);
 
     // head details: mouth, gill cover, eyes
-    group.add(createVoxel(0, 0.0, 0.25, 0.7, 0.6, 0.15, bellyMat)); // gill cover
+    group.add(createVoxel(0, 0.0, 0.23, 0.66, 0.52, 0.12, bellyMat)); // gill cover slightly inset/shrunk
     const scleraL = createVoxel(0.30, 0.24, 0.08, 0.24, 0.24, 0.22, scleraMat);
     const scleraR = createVoxel(-0.30, 0.24, 0.08, 0.24, 0.24, 0.22, scleraMat);
     const pupilL  = createVoxel(0.32, 0.24, 0.14, 0.10, 0.10, 0.06, pupilMat);
