@@ -97,7 +97,7 @@ function createOrUpdateShowcase() {
     if (showcaseFish.userData) showcaseFish.userData.swimAmplitude = 0;
     // ensure any previous showcaseFish is detached from old parents
     if (showcaseFish.parent) showcaseFish.parent.remove(showcaseFish);
-    
+
     // Attach fish to bear's hand with error checking
     if (rightAnchor) {
         rightAnchor.add(showcaseFish);
@@ -116,9 +116,9 @@ function createOrUpdateShowcase() {
         showcaseBear.updateMatrixWorld(true);
         console.log("[SHOWCASE] Showcase bear set to visible");
     }
-    
+
     setupShowcaseAnimation(); // start new tween-based idle animation
-    
+
     console.log("[SHOWCASE] Showcase creation completed");
 }
 
@@ -143,7 +143,7 @@ function setupShowcaseAnimation() {
               if (ud.segments) {
                   const sway = Math.sin(phase);
                   for (const s of ud.segments) {
-                      s.mesh.rotation.y = (s.baseRotY || 0) + sway * 0.18;
+                      s.bone.rotation.y = sway * 0.18;
                       s.mesh.position.x = (s.baseX || 0) + sway * 0.02;
                   }
               }
@@ -157,14 +157,14 @@ function setupShowcaseAnimation() {
 function setupStartScreen() {
     console.log("[SETUP] Setting up start screen");
     gameState.current = 'IDLE';
-    
+
     // Hide any active game objects (but not showcase objects)
     scene.children.forEach(child => {
         if ((child.name === 'bear' || child.name === 'fish') && !child.userData?.isShowcase) {
              child.visible = false;
         }
     });
-    
+
     // Clear fish array, but actual objects are just hidden
     activeFishes.forEach(f => scene.remove(f));
     activeFishes = [];
@@ -193,11 +193,11 @@ function setupStartScreen() {
         if(quickBearImg) quickBearImg.src = selectedBearInfo.asset;
         if(quickFishName) quickFishName.textContent = selectedFishInfo.name;
         if(quickFishImg) quickFishImg.src = selectedFishInfo.asset;
-        
+
         console.log("[SETUP] Recreating showcase after unlock selection");
         createOrUpdateShowcase();
     });
-    
+
     console.log("[SETUP] Creating main showcase");
     createOrUpdateShowcase(); // Ensure showcase is visible and up to date
     // Face the other direction on the title screen (always)
@@ -211,7 +211,7 @@ function setupStartScreen() {
 function startGame() {
     gameState = { current: 'PLAYING', score: 0, streak: 1 };
     TWEEN.removeAll(); // stop showcase tweens when gameplay begins
-    
+
     // Hide the showcase bear instead of removing it
     if (showcaseBear) {
         showcaseBear.visible = false;
