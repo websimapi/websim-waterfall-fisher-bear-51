@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
 const fishMat = new THREE.MeshLambertMaterial({ color: 0xc0c0c0 });
-const fishTailMat = new THREE.MeshLambertMaterial({ color: 0xff4500, transparent: true, opacity: 0.98, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-const bellyMat = new THREE.MeshLambertMaterial({ color: 0xe6e6e6, transparent: true, opacity: 0.98, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-const finMat = new THREE.MeshLambertMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.98, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const fishTailMat = new THREE.MeshLambertMaterial({ color: 0xff4500 });
+const bellyMat = new THREE.MeshLambertMaterial({ color: 0xe6e6e6 });
+const finMat = new THREE.MeshLambertMaterial({ color: 0xff7a1a });
 const eyeMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
 const scleraMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
 const pupilMat = new THREE.MeshLambertMaterial({ color: 0x000000 });
@@ -41,7 +41,7 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         }
 
         const bodySeg = createVoxel(0, 0, z, w, h, length / segments, segMat);
-        group.add(bodySeg); segmentsArr.push({ mesh: bodySeg, baseX: 0, phase: t });
+        group.add(bodySeg); segmentsArr.push({ mesh: bodySeg, baseX: 0, baseRotY: bodySeg.rotation.y, phase: t });
         const bellyH = h * 0.25;
         group.add(createVoxel(0, -h * 0.3, z, w * 0.95, bellyH, (length / segments) * 0.98, bellyMat));
     }
@@ -89,7 +89,7 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         baseRotY: group.rotation.y,
         prevX: xPos,
         tailV, tailH, dorsal, anal, pectoralL, pectoralR,
-        segments: segmentsArr, wiggleAmp: 0.16, wiggleFreq: 2.6,
+        segments: segmentsArr, wiggleAmp: 0.12, wiggleFreq: 2.4,
         pattern: opts.pattern || ['sine','zigzag','drift'][Math.floor(Math.random()*3)],
         drift: 0
     };
@@ -140,7 +140,9 @@ export function updateFish(fish) {
     // spine wiggle across segments
     const spinePhase = ud.swimTimer * ud.wiggleFreq;
     if (ud.segments) for (const s of ud.segments) {
-        s.mesh.position.x = s.baseX + Math.sin(spinePhase + s.phase * Math.PI) * ud.wiggleAmp;
+        const sway = Math.sin(spinePhase + s.phase * Math.PI);
+        s.mesh.rotation.y = s.baseRotY + sway * 0.2;           // rotate instead of large lateral shift
+        s.mesh.position.x = s.baseX + sway * (ud.wiggleAmp * 0.15); // tiny nudge to keep cohesion
     }
 }
 

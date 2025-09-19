@@ -141,8 +141,10 @@ function setupShowcaseAnimation() {
               if (ud.tailV) ud.tailV.rotation.y = Math.sin(phase) * 0.45;
               if (ud.tailH) ud.tailH.rotation.y = Math.sin(phase) * 0.45;
               if (ud.segments) {
+                  const sway = Math.sin(phase);
                   for (const s of ud.segments) {
-                      s.mesh.position.x = s.baseX + Math.sin(phase + s.phase * Math.PI) * (ud.wiggleAmp ? ud.wiggleAmp * 0.6 : 0.12);
+                      s.mesh.rotation.y = (s.baseRotY || 0) + sway * 0.18;
+                      s.mesh.position.x = (s.baseX || 0) + sway * 0.02;
                   }
               }
           })
