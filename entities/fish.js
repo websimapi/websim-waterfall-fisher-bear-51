@@ -1,3 +1,5 @@
+
+```javascript
 import * as THREE from 'three';
 
 const fishMat = new THREE.MeshLambertMaterial({ color: 0xc0c0c0 });
@@ -11,6 +13,12 @@ const pupilMat = new THREE.MeshLambertMaterial({ color: 0x000000 });
 // Vitiligo fish materials
 const vitiligoBodyMat = new THREE.MeshLambertMaterial({ color: 0x555555 });
 const vitiligoPatchMat = new THREE.MeshLambertMaterial({ color: 0xf0f0f0 });
+
+[fishMat, fishTailMat, bellyMat, finMat, scleraMat, pupilMat, vitiligoBodyMat, vitiligoPatchMat].forEach(m => { 
+    m.polygonOffset = true; 
+    m.polygonOffsetFactor = -1; 
+    m.polygonOffsetUnits = -1; 
+});
 
 function createVoxel(x, y, z, w, h, d, mat) {
     const geo = new THREE.BoxGeometry(w, h, d);
@@ -35,16 +43,20 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         const h = THREE.MathUtils.lerp(maxH, 0.4, t);
         const z = -0.4 + t * length;
         const segDepth = (length / segments) * 1.15; // overlap segments to hide internal gaps
+        const bone = new THREE.Group(); 
+        bone.position.z = z; 
+        group.add(bone);
 
         let segMat = bodyMat;
         if (isVitiligo && (i === 1 || i === 4)) { // Create patches on some segments
             segMat = vitiligoPatchMat;
         }
 
-        const bodySeg = createVoxel(0, 0, z, w, h, segDepth, segMat);
-        group.add(bodySeg); segmentsArr.push({ mesh: bodySeg, baseX: 0, baseRotY: bodySeg.rotation.y, phase: t });
+        const bodySeg = createVoxel(0, 0, 0, w, h, segDepth, segMat);
+        bone.add(bodySeg); 
+        segmentsArr.push({ bone, mesh: bodySeg, baseX: 0, phase: t });
         const bellyH = h * 0.25;
-        group.add(createVoxel(0, -h * 0.3, z, w * 0.98, bellyH, segDepth * 0.98, bellyMat)); // slight overlap
+        bone.add(createVoxel(0, -h * 0.3, 0, w * 0.98, bellyH, segDepth * 0.98, bellyMat)); // slight overlap
     }
 
     // tail (vertical caudal fin + small stabilizer)
@@ -90,10 +102,11 @@ export function createFish(scene, score = 0, type = 'classic', opts = {}, addToS
         baseRotY: group.rotation.y,
         prevX: xPos,
         tailV, tailH, dorsal, anal, pectoralL, pectoralR,
-        segments: segmentsArr, wiggleAmp: 0.08, wiggleFreq: 2.4, // reduced wiggle to prevent internal clipping
+        segments: segmentsArr, wiggleAmp: 0.08, wiggleFreq: 2.4,
         pattern: opts.pattern || ['sine','zigzag','drift'][Math.floor(Math.random()*3)],
         drift: 0
     };
+    group.traverse(o => { if (o.isMesh || o.isGroup) o.frustumCulled = false; });
     if (addToScene) {
         scene.add(group);
     }
@@ -142,8 +155,8 @@ export function updateFish(fish) {
     const spinePhase = ud.swimTimer * ud.wiggleFreq;
     if (ud.segments) for (const s of ud.segments) {
         const sway = Math.sin(spinePhase + s.phase * Math.PI);
-        s.mesh.rotation.y = s.baseRotY + sway * 0.16;           // slightly reduced rotation
-        s.mesh.position.x = s.baseX + sway * (ud.wiggleAmp * 0.10); // smaller lateral nudge to keep shell intact
+        s.bone.rotation.y = sway * 0.16;
+        s.mesh.position.x = s.baseX + sway * (ud.wiggleAmp * 0.10);
     }
 }
 
